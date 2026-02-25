@@ -1,0 +1,33 @@
+{
+  "name": "@fiscaliza/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@fiscaliza/core": "workspace:*",
+    "next": "^15",
+    "react": "^19",
+    "react-dom": "^19",
+    "aws-amplify": "^6",
+    "lucide-react": "^0.468",
+    "clsx": "^2",
+    "tailwind-merge": "^2",
+    "class-variance-authority": "^0.7",
+    "react-markdown": "^9",
+    "date-fns": "^4"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5",
+    "tailwindcss": "^4",
+    "@tailwindcss/postcss": "^4",
+    "postcss": "^8"
+  }
+}

@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
-import { configureAmplify } from '@/lib/auth';
+import { IS_MOCK_MODE } from '@/lib/mock-mode';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    configureAmplify();
+    if (!IS_MOCK_MODE) {
+      import('@/lib/auth').then(({ configureAmplify }) => configureAmplify());
+    }
   }, []);
 
   return <>{children}</>;

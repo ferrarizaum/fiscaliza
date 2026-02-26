@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { IS_MOCK_MODE } from '@/lib/mock-mode';
+import { MOCK_USER } from '@/lib/mock-data';
 
 export interface AuthUser {
   userId: string;
@@ -17,10 +19,12 @@ interface UseAuthReturn {
 }
 
 export function useAuth(): UseAuthReturn {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<AuthUser | null>(IS_MOCK_MODE ? MOCK_USER : null);
+  const [isLoading, setIsLoading] = useState(!IS_MOCK_MODE);
 
   useEffect(() => {
+    if (IS_MOCK_MODE) return;
+
     let cancelled = false;
 
     async function loadUser() {
@@ -49,12 +53,20 @@ export function useAuth(): UseAuthReturn {
   }, []);
 
   const handleSignIn = useCallback(() => {
+    if (IS_MOCK_MODE) {
+      setUser(MOCK_USER);
+      return;
+    }
     import('aws-amplify/auth').then(({ signInWithRedirect }) => {
       signInWithRedirect({ provider: { custom: 'Cognito' } });
     });
   }, []);
 
   const handleSignOut = useCallback(async () => {
+    if (IS_MOCK_MODE) {
+      setUser(null);
+      return;
+    }
     const { signOut: amplifySignOut } = await import('aws-amplify/auth');
     await amplifySignOut();
     setUser(null);

@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '@/lib/api';
+import { IS_MOCK_MODE } from '@/lib/mock-mode';
+import { MOCK_PROFILE } from '@/lib/mock-data';
 
 export interface Profile {
   id: string;
@@ -24,11 +26,16 @@ interface UseProfileReturn {
 }
 
 export function useProfile(): UseProfileReturn {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [profile, setProfile] = useState<Profile | null>(IS_MOCK_MODE ? MOCK_PROFILE : null);
+  const [isLoading, setIsLoading] = useState(!IS_MOCK_MODE);
   const [error, setError] = useState<Error | null>(null);
 
   const fetchProfile = useCallback(async () => {
+    if (IS_MOCK_MODE) {
+      setProfile(MOCK_PROFILE);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
@@ -42,10 +49,16 @@ export function useProfile(): UseProfileReturn {
   }, []);
 
   useEffect(() => {
-    fetchProfile();
+    if (!IS_MOCK_MODE) {
+      fetchProfile();
+    }
   }, [fetchProfile]);
 
   const updateProfile = useCallback(async (data: Partial<Profile>) => {
+    if (IS_MOCK_MODE) {
+      setProfile((prev) => (prev ? { ...prev, ...data } : prev));
+      return;
+    }
     setError(null);
     try {
       const updated = await api<{ user: Profile }>('/profile', {

@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '@/lib/api';
+import { IS_MOCK_MODE } from '@/lib/mock-mode';
+import { MOCK_DOCUMENTS } from '@/lib/mock-data';
 import type { UploadDocumentInput } from '@fiscaliza/core';
 
 export interface DocumentRecord {
@@ -47,12 +49,19 @@ interface UseDocumentsReturn {
 }
 
 export function useDocuments(): UseDocumentsReturn {
-  const [documents, setDocuments] = useState<DocumentRecord[]>([]);
+  const [documents, setDocuments] = useState<DocumentRecord[]>(
+    IS_MOCK_MODE ? (MOCK_DOCUMENTS as DocumentRecord[]) : [],
+  );
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!IS_MOCK_MODE);
   const [error, setError] = useState<Error | null>(null);
 
   const fetchDocuments = useCallback(async () => {
+    if (IS_MOCK_MODE) {
+      setDocuments(MOCK_DOCUMENTS as DocumentRecord[]);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setError(null);
     try {
@@ -68,11 +77,30 @@ export function useDocuments(): UseDocumentsReturn {
   }, [page]);
 
   useEffect(() => {
-    fetchDocuments();
+    if (!IS_MOCK_MODE) {
+      fetchDocuments();
+    }
   }, [fetchDocuments]);
 
   const uploadDocument = useCallback(
     async (metadata: Omit<UploadDocumentInput, 'lawDate'>, file: File) => {
+      if (IS_MOCK_MODE) {
+        const newDoc: DocumentRecord = {
+          id: crypto.randomUUID(),
+          title: metadata.title,
+          description: metadata.description,
+          s3Key: `documents/${Date.now()}-${file.name}`,
+          scopeLevel: metadata.scopeLevel,
+          scopeState: metadata.scopeState,
+          scopeCity: metadata.scopeCity,
+          lawNumber: metadata.lawNumber,
+          status: 'processing',
+          createdAt: new Date().toISOString(),
+        };
+        setDocuments((prev) => [newDoc, ...prev]);
+        return;
+      }
+
       setError(null);
       try {
         const { s3Key } = await api<CreateDocumentResponse>('/documents', {
@@ -103,6 +131,11 @@ export function useDocuments(): UseDocumentsReturn {
 
   const deleteDocument = useCallback(
     async (id: string) => {
+      if (IS_MOCK_MODE) {
+        setDocuments((prev) => prev.filter((d) => d.id !== id));
+        return;
+      }
+
       setError(null);
       try {
         await api<void>(`/documents/${id}`, { method: 'DELETE' });

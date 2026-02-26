@@ -2,6 +2,12 @@
 
 import { useState, useCallback } from 'react';
 import { api } from '@/lib/api';
+import { IS_MOCK_MODE } from '@/lib/mock-mode';
+import {
+  MOCK_CONVERSATIONS,
+  MOCK_MESSAGES,
+  generateMockResponse,
+} from '@/lib/mock-data';
 
 export interface Source {
   documentId: string;
@@ -49,10 +55,16 @@ interface UseChatReturn {
 
 export function useChat(): UseChatReturn {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>(
+    IS_MOCK_MODE ? MOCK_CONVERSATIONS : [],
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   const loadConversations = useCallback(async () => {
+    if (IS_MOCK_MODE) {
+      setConversations(MOCK_CONVERSATIONS);
+      return;
+    }
     try {
       const data = await api<{ conversations: Conversation[] }>('/chat');
       setConversations(data.conversations);
@@ -62,6 +74,10 @@ export function useChat(): UseChatReturn {
   }, []);
 
   const loadConversation = useCallback(async (id: string) => {
+    if (IS_MOCK_MODE) {
+      setMessages(MOCK_MESSAGES);
+      return;
+    }
     setIsLoading(true);
     try {
       const data = await api<ConversationDetail>(`/chat/${id}`);
@@ -83,6 +99,37 @@ export function useChat(): UseChatReturn {
 
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
+
+    if (IS_MOCK_MODE) {
+      await new Promise((r) => setTimeout(r, 1200));
+      const assistantMessage: Message = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: generateMockResponse(text),
+        sources: [
+          {
+            documentId: 'doc-002',
+            documentTitle: 'Código Tributário Nacional - CTN',
+            chunkId: 'chunk-mock',
+            lawNumber: 'Lei 5.172/1966',
+            article: 'Art. 6º',
+            excerpt: 'A atribuição constitucional de competência tributária compreende a competência legislativa plena...',
+          },
+        ],
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+      setIsLoading(false);
+
+      const newConv: Conversation = {
+        id: conversationId ?? crypto.randomUUID(),
+        title: text.slice(0, 60) + (text.length > 60 ? '...' : ''),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      setConversations((prev) => [newConv, ...prev.filter((c) => c.id !== newConv.id)]);
+      return;
+    }
 
     try {
       const data = await api<ChatResponse>('/chat', {

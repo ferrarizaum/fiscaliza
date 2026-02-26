@@ -9,6 +9,8 @@ import { Spinner } from '@/components/ui/spinner';
 import { useProfile } from '@/hooks/use-profile';
 import { useDocuments } from '@/hooks/use-documents';
 import { api } from '@/lib/api';
+import { IS_MOCK_MODE } from '@/lib/mock-mode';
+import { MOCK_AUDIT_LOGS } from '@/lib/mock-data';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -37,6 +39,11 @@ export default function AdminPage() {
 
   useEffect(() => {
     async function fetchLogs() {
+      if (IS_MOCK_MODE) {
+        setRecentLogs(MOCK_AUDIT_LOGS);
+        setLogsLoading(false);
+        return;
+      }
       try {
         const data = await api<{ auditLogs: AuditLogEntry[] }>('/audit', {
           params: { page: '1', limit: '10' },

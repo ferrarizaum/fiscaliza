@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { useProfile } from '@/hooks/use-profile';
 import { api } from '@/lib/api';
+import { IS_MOCK_MODE } from '@/lib/mock-mode';
+import { MOCK_AUDIT_LOGS } from '@/lib/mock-data';
 import { useRouter } from 'next/navigation';
 
 interface AuditLogEntry {
@@ -37,6 +39,11 @@ export default function AuditPage() {
 
   useEffect(() => {
     async function fetchLogs() {
+      if (IS_MOCK_MODE) {
+        setLogs(MOCK_AUDIT_LOGS);
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       try {
         const data = await api<{ auditLogs: AuditLogEntry[] }>('/audit', {

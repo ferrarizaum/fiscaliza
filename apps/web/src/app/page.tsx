@@ -16,7 +16,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
             <Scale className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-bold text-foreground">Fiscaliza</span>
+            <span className="text-2xl font-bold text-foreground">Fiscaliza Develop</span>
           </div>
           <div>
             {isLoading ? null : isAuthenticated ? (

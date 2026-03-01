@@ -89,6 +89,49 @@ export interface AuditLog {
   timestamp: Date;
 }
 
+export type ReviewStatus = 'uploading' | 'extracting' | 'reviewing' | 'generating_pdf' | 'completed' | 'error';
+
+export type ReviewIssueType = 'grammar' | 'formatting' | 'consistency' | 'legal_reference' | 'compliance';
+
+export type ReviewIssueSeverity = 'info' | 'warning' | 'error';
+
+export interface ReviewIssue {
+  type: ReviewIssueType;
+  severity: ReviewIssueSeverity;
+  description: string;
+  original: string;
+  corrected: string;
+  page?: number;
+}
+
+export interface ReviewLegalReference {
+  documentTitle: string;
+  lawNumber?: string;
+  excerpt: string;
+}
+
+export interface ReviewReport {
+  summary: string;
+  correctedFullText: string;
+  totalIssues: number;
+  issues: ReviewIssue[];
+  legalReferences: ReviewLegalReference[];
+}
+
+export interface DocumentReview {
+  id: string;
+  userId: string;
+  originalFileName: string;
+  originalS3Key: string;
+  correctedS3Key?: string;
+  status: ReviewStatus;
+  reviewReport?: ReviewReport;
+  errorMessage?: string;
+  pageCount?: number;
+  createdAt: Date;
+  completedAt?: Date;
+}
+
 export interface LLMMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;

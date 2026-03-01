@@ -39,7 +39,16 @@ export const paginationSchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
 });
 
+export const reviewStatusSchema = z.enum([
+  'uploading', 'extracting', 'reviewing', 'generating_pdf', 'completed', 'error',
+]);
+
+export const createReviewSchema = z.object({
+  originalFileName: z.string().min(1).max(500),
+});
+
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UploadDocumentInput = z.infer<typeof uploadDocumentSchema>;
 export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
 export type PaginationInput = z.infer<typeof paginationSchema>;
+export type CreateReviewInput = z.infer<typeof createReviewSchema>;

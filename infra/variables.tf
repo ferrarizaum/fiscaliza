@@ -89,6 +89,18 @@ variable "lambda_ingest_timeout" {
   default     = 900
 }
 
+variable "lambda_review_ingest_memory" {
+  description = "Memory in MB for the review ingest Lambda function"
+  type        = number
+  default     = 1024
+}
+
+variable "lambda_review_ingest_timeout" {
+  description = "Timeout in seconds for the review ingest Lambda function"
+  type        = number
+  default     = 900
+}
+
 variable "lambda_runtime" {
   description = "Runtime for Lambda functions"
   type        = string

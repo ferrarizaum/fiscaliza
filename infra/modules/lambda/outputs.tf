@@ -38,6 +38,26 @@ output "ingest_function_name" {
   value       = aws_lambda_function.main["ingest"].function_name
 }
 
+output "review_invoke_arn" {
+  description = "Invoke ARN for the review Lambda"
+  value       = aws_lambda_function.main["review"].invoke_arn
+}
+
+output "review_function_name" {
+  description = "Function name for the review Lambda"
+  value       = aws_lambda_function.main["review"].function_name
+}
+
+output "review_ingest_invoke_arn" {
+  description = "Invoke ARN for the review ingest Lambda"
+  value       = aws_lambda_function.main["review_ingest"].invoke_arn
+}
+
+output "review_ingest_function_name" {
+  description = "Function name for the review ingest Lambda"
+  value       = aws_lambda_function.main["review_ingest"].function_name
+}
+
 output "function_arns" {
   description = "Map of function names to their ARNs"
   value       = { for k, v in aws_lambda_function.main : k => v.arn }

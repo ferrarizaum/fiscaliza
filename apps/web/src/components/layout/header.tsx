@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   MessageSquare,
   FileText,
+  FileSearch,
   User,
   LogOut,
   Menu,
@@ -27,6 +28,7 @@ interface HeaderProps {
 const navLinks = [
   { href: '/chat', label: 'Chat', icon: MessageSquare },
   { href: '/documents', label: 'Documentos', icon: FileText },
+  { href: '/reviews', label: 'Revisão', icon: FileSearch },
   { href: '/profile', label: 'Perfil', icon: User },
 ] as const;
 

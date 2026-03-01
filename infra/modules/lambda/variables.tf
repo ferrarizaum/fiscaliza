@@ -70,6 +70,18 @@ variable "ingest_timeout" {
   default     = 900
 }
 
+variable "review_ingest_memory" {
+  description = "Memory in MB for review ingest Lambda"
+  type        = number
+  default     = 1024
+}
+
+variable "review_ingest_timeout" {
+  description = "Timeout in seconds for review ingest Lambda"
+  type        = number
+  default     = 900
+}
+
 # Database
 variable "db_host" {
   description = "RDS host endpoint"

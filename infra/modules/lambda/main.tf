@@ -45,6 +45,23 @@ locals {
         LLM_MODEL   = var.llm_model
       }
     }
+    review = {
+      handler     = "handlers.reviews.handler"
+      memory      = var.default_memory
+      timeout     = var.default_timeout
+      description = "Document review CRUD operations"
+      extra_env   = {}
+    }
+    review_ingest = {
+      handler     = "handlers.review-ingest.handler"
+      memory      = var.review_ingest_memory
+      timeout     = var.review_ingest_timeout
+      description = "AI document review processing and PDF generation"
+      extra_env = {
+        LLM_API_KEY = var.llm_api_key
+        LLM_MODEL   = var.llm_model
+      }
+    }
   }
 }
 
@@ -175,11 +192,31 @@ data "aws_iam_policy_document" "s3_write" {
 }
 
 resource "aws_iam_role_policy" "s3_write" {
-  for_each = toset(["documents", "ingest"])
+  for_each = toset(["documents", "ingest", "review", "review_ingest"])
 
   name   = "s3-write"
   role   = aws_iam_role.lambda[each.key].id
   policy = data.aws_iam_policy_document.s3_write.json
+}
+
+# Textract access for document processing lambdas
+data "aws_iam_policy_document" "textract" {
+  statement {
+    effect = "Allow"
+    actions = [
+      "textract:StartDocumentTextDetection",
+      "textract:GetDocumentTextDetection",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "textract" {
+  for_each = toset(["ingest", "review_ingest"])
+
+  name   = "textract-access"
+  role   = aws_iam_role.lambda[each.key].id
+  policy = data.aws_iam_policy_document.textract.json
 }
 
 # Cognito read access for profile function

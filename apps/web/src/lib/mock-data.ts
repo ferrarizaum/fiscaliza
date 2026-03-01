@@ -79,6 +79,84 @@ export const MOCK_DOCUMENTS = [
   },
 ];
 
+export const MOCK_REVIEWS = [
+  {
+    id: 'rev-001',
+    userId: 'mock-user-001',
+    originalFileName: 'relatorio-fiscal-2025.pdf',
+    originalS3Key: 'review-uploads/relatorio-fiscal-2025.pdf',
+    correctedS3Key: 'review-corrected/relatorio-fiscal-2025-corrigido.pdf',
+    status: 'completed',
+    reviewReport: {
+      summary: 'O documento apresenta 4 problemas: 2 erros gramaticais, 1 inconsistência de formatação e 1 referência legal incorreta.',
+      correctedFullText: 'Texto corrigido do relatório fiscal...',
+      totalIssues: 4,
+      issues: [
+        {
+          type: 'grammar',
+          severity: 'error',
+          description: 'Concordância verbal incorreta',
+          original: 'Os impostos devidos foi calculado',
+          corrected: 'Os impostos devidos foram calculados',
+          page: 2,
+        },
+        {
+          type: 'grammar',
+          severity: 'warning',
+          description: 'Uso incorreto de crase',
+          original: 'referente a alíquota de ISS',
+          corrected: 'referente à alíquota de ISS',
+          page: 3,
+        },
+        {
+          type: 'formatting',
+          severity: 'info',
+          description: 'Numeração de artigo inconsistente',
+          original: 'Art 5o',
+          corrected: 'Art. 5º',
+          page: 1,
+        },
+        {
+          type: 'legal_reference',
+          severity: 'error',
+          description: 'Referência legal incorreta — o artigo citado não corresponde ao conteúdo',
+          original: 'conforme Art. 12 da LC 116/2003',
+          corrected: 'conforme Art. 3º da LC 116/2003',
+          page: 4,
+        },
+      ],
+      legalReferences: [
+        {
+          documentTitle: 'Lei Complementar 116/2003 - ISS',
+          lawNumber: 'LC 116/2003',
+          excerpt: 'Art. 3º — O serviço considera-se prestado e o imposto devido no local do estabelecimento prestador...',
+        },
+      ],
+    },
+    pageCount: 5,
+    createdAt: '2025-02-22T10:00:00Z',
+    completedAt: '2025-02-22T10:05:00Z',
+  },
+  {
+    id: 'rev-002',
+    userId: 'mock-user-001',
+    originalFileName: 'parecer-tributario-icms.pdf',
+    originalS3Key: 'review-uploads/parecer-tributario-icms.pdf',
+    status: 'reviewing',
+    pageCount: 12,
+    createdAt: '2025-02-23T14:30:00Z',
+  },
+  {
+    id: 'rev-003',
+    userId: 'mock-user-001',
+    originalFileName: 'nota-tecnica-itcmd.pdf',
+    originalS3Key: 'review-uploads/nota-tecnica-itcmd.pdf',
+    status: 'error',
+    errorMessage: 'Não foi possível extrair texto do documento. Verifique se o PDF contém texto legível.',
+    createdAt: '2025-02-21T09:00:00Z',
+  },
+];
+
 export const MOCK_CONVERSATIONS = [
   {
     id: 'conv-001',

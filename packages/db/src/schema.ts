@@ -142,6 +142,38 @@ export const messages = pgTable(
   (table) => [index('messages_conversation_id_idx').on(table.conversationId)],
 );
 
+export const reviewStatusEnum = pgEnum('review_status', [
+  'uploading',
+  'extracting',
+  'reviewing',
+  'generating_pdf',
+  'completed',
+  'error',
+]);
+
+export const documentReviews = pgTable(
+  'document_reviews',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    originalFileName: varchar('original_file_name', { length: 500 }).notNull(),
+    originalS3Key: varchar('original_s3_key', { length: 1000 }).notNull(),
+    correctedS3Key: varchar('corrected_s3_key', { length: 1000 }),
+    status: reviewStatusEnum('status').notNull().default('uploading'),
+    reviewReport: jsonb('review_report'),
+    errorMessage: text('error_message'),
+    pageCount: integer('page_count'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('document_reviews_user_id_idx').on(table.userId),
+    index('document_reviews_status_idx').on(table.status),
+  ],
+);
+
 export const auditLogs = pgTable(
   'audit_logs',
   {

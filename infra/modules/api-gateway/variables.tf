@@ -57,3 +57,23 @@ variable "lambda_ingest_function_name" {
   description = "Function name for the ingest Lambda"
   type        = string
 }
+
+variable "lambda_review_invoke_arn" {
+  description = "Invoke ARN for the review Lambda function"
+  type        = string
+}
+
+variable "lambda_review_function_name" {
+  description = "Function name for the review Lambda"
+  type        = string
+}
+
+variable "lambda_review_ingest_invoke_arn" {
+  description = "Invoke ARN for the review ingest Lambda function"
+  type        = string
+}
+
+variable "lambda_review_ingest_function_name" {
+  description = "Function name for the review ingest Lambda"
+  type        = string
+}

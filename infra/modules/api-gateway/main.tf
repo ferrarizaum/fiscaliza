@@ -233,26 +233,196 @@ resource "aws_api_gateway_integration" "audit_get" {
 }
 
 # =============================================================================
+# /reviews - GET, POST, DELETE
+# =============================================================================
+
+resource "aws_api_gateway_resource" "reviews" {
+  rest_api_id = aws_api_gateway_rest_api.main.id
+  parent_id   = aws_api_gateway_rest_api.main.root_resource_id
+  path_part   = "reviews"
+}
+
+resource "aws_api_gateway_method" "reviews_get" {
+  rest_api_id   = aws_api_gateway_rest_api.main.id
+  resource_id   = aws_api_gateway_resource.reviews.id
+  http_method   = "GET"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.cognito.id
+}
+
+resource "aws_api_gateway_integration" "reviews_get" {
+  rest_api_id             = aws_api_gateway_rest_api.main.id
+  resource_id             = aws_api_gateway_resource.reviews.id
+  http_method             = aws_api_gateway_method.reviews_get.http_method
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = var.lambda_review_invoke_arn
+}
+
+resource "aws_api_gateway_method" "reviews_post" {
+  rest_api_id   = aws_api_gateway_rest_api.main.id
+  resource_id   = aws_api_gateway_resource.reviews.id
+  http_method   = "POST"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.cognito.id
+}
+
+resource "aws_api_gateway_integration" "reviews_post" {
+  rest_api_id             = aws_api_gateway_rest_api.main.id
+  resource_id             = aws_api_gateway_resource.reviews.id
+  http_method             = aws_api_gateway_method.reviews_post.http_method
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = var.lambda_review_invoke_arn
+}
+
+# /reviews/{id} - GET, DELETE
+resource "aws_api_gateway_resource" "reviews_id" {
+  rest_api_id = aws_api_gateway_rest_api.main.id
+  parent_id   = aws_api_gateway_resource.reviews.id
+  path_part   = "{id}"
+}
+
+resource "aws_api_gateway_method" "reviews_id_get" {
+  rest_api_id   = aws_api_gateway_rest_api.main.id
+  resource_id   = aws_api_gateway_resource.reviews_id.id
+  http_method   = "GET"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.cognito.id
+
+  request_parameters = {
+    "method.request.path.id" = true
+  }
+}
+
+resource "aws_api_gateway_integration" "reviews_id_get" {
+  rest_api_id             = aws_api_gateway_rest_api.main.id
+  resource_id             = aws_api_gateway_resource.reviews_id.id
+  http_method             = aws_api_gateway_method.reviews_id_get.http_method
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = var.lambda_review_invoke_arn
+}
+
+resource "aws_api_gateway_method" "reviews_id_delete" {
+  rest_api_id   = aws_api_gateway_rest_api.main.id
+  resource_id   = aws_api_gateway_resource.reviews_id.id
+  http_method   = "DELETE"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.cognito.id
+
+  request_parameters = {
+    "method.request.path.id" = true
+  }
+}
+
+resource "aws_api_gateway_integration" "reviews_id_delete" {
+  rest_api_id             = aws_api_gateway_rest_api.main.id
+  resource_id             = aws_api_gateway_resource.reviews_id.id
+  http_method             = aws_api_gateway_method.reviews_id_delete.http_method
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = var.lambda_review_invoke_arn
+}
+
+# /reviews/{id}/download - GET
+resource "aws_api_gateway_resource" "reviews_id_download" {
+  rest_api_id = aws_api_gateway_rest_api.main.id
+  parent_id   = aws_api_gateway_resource.reviews_id.id
+  path_part   = "download"
+}
+
+resource "aws_api_gateway_method" "reviews_id_download_get" {
+  rest_api_id   = aws_api_gateway_rest_api.main.id
+  resource_id   = aws_api_gateway_resource.reviews_id_download.id
+  http_method   = "GET"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.cognito.id
+
+  request_parameters = {
+    "method.request.path.id" = true
+  }
+}
+
+resource "aws_api_gateway_integration" "reviews_id_download_get" {
+  rest_api_id             = aws_api_gateway_rest_api.main.id
+  resource_id             = aws_api_gateway_resource.reviews_id_download.id
+  http_method             = aws_api_gateway_method.reviews_id_download_get.http_method
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = var.lambda_review_invoke_arn
+}
+
+# /reviews/upload - POST
+resource "aws_api_gateway_resource" "reviews_upload" {
+  rest_api_id = aws_api_gateway_rest_api.main.id
+  parent_id   = aws_api_gateway_resource.reviews.id
+  path_part   = "upload"
+}
+
+resource "aws_api_gateway_method" "reviews_upload_post" {
+  rest_api_id   = aws_api_gateway_rest_api.main.id
+  resource_id   = aws_api_gateway_resource.reviews_upload.id
+  http_method   = "POST"
+  authorization = "COGNITO_USER_POOLS"
+  authorizer_id = aws_api_gateway_authorizer.cognito.id
+}
+
+resource "aws_api_gateway_integration" "reviews_upload_post" {
+  rest_api_id             = aws_api_gateway_rest_api.main.id
+  resource_id             = aws_api_gateway_resource.reviews_upload.id
+  http_method             = aws_api_gateway_method.reviews_upload_post.http_method
+  integration_http_method = "POST"
+  type                    = "AWS_PROXY"
+  uri                     = var.lambda_review_invoke_arn
+}
+
+# Lambda permissions for review
+resource "aws_lambda_permission" "review" {
+  statement_id  = "AllowAPIGatewayInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = var.lambda_review_function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_api_gateway_rest_api.main.execution_arn}/*/*"
+}
+
+resource "aws_lambda_permission" "review_ingest" {
+  statement_id  = "AllowAPIGatewayInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = var.lambda_review_ingest_function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_api_gateway_rest_api.main.execution_arn}/*/*"
+}
+
+# =============================================================================
 # CORS - OPTIONS methods for all resources
 # =============================================================================
 
 locals {
   cors_resources = {
-    chat             = aws_api_gateway_resource.chat.id
-    documents        = aws_api_gateway_resource.documents.id
-    documents_id     = aws_api_gateway_resource.documents_id.id
-    documents_upload = aws_api_gateway_resource.documents_upload.id
-    profile          = aws_api_gateway_resource.profile.id
-    audit            = aws_api_gateway_resource.audit.id
+    chat                 = aws_api_gateway_resource.chat.id
+    documents            = aws_api_gateway_resource.documents.id
+    documents_id         = aws_api_gateway_resource.documents_id.id
+    documents_upload     = aws_api_gateway_resource.documents_upload.id
+    profile              = aws_api_gateway_resource.profile.id
+    audit                = aws_api_gateway_resource.audit.id
+    reviews              = aws_api_gateway_resource.reviews.id
+    reviews_id           = aws_api_gateway_resource.reviews_id.id
+    reviews_id_download  = aws_api_gateway_resource.reviews_id_download.id
+    reviews_upload       = aws_api_gateway_resource.reviews_upload.id
   }
 
   cors_methods = {
-    chat             = "POST,OPTIONS"
-    documents        = "GET,POST,DELETE,OPTIONS"
-    documents_id     = "GET,OPTIONS"
-    documents_upload = "POST,OPTIONS"
-    profile          = "GET,PUT,OPTIONS"
-    audit            = "GET,OPTIONS"
+    chat                 = "POST,OPTIONS"
+    documents            = "GET,POST,DELETE,OPTIONS"
+    documents_id         = "GET,OPTIONS"
+    documents_upload     = "POST,OPTIONS"
+    profile              = "GET,PUT,OPTIONS"
+    audit                = "GET,OPTIONS"
+    reviews              = "GET,POST,OPTIONS"
+    reviews_id           = "GET,DELETE,OPTIONS"
+    reviews_id_download  = "GET,OPTIONS"
+    reviews_upload       = "POST,OPTIONS"
   }
 }
 
@@ -363,6 +533,10 @@ resource "aws_api_gateway_deployment" "main" {
       aws_api_gateway_resource.documents_upload,
       aws_api_gateway_resource.profile,
       aws_api_gateway_resource.audit,
+      aws_api_gateway_resource.reviews,
+      aws_api_gateway_resource.reviews_id,
+      aws_api_gateway_resource.reviews_id_download,
+      aws_api_gateway_resource.reviews_upload,
       aws_api_gateway_method.chat_post,
       aws_api_gateway_method.documents_get,
       aws_api_gateway_method.documents_post,
@@ -372,6 +546,12 @@ resource "aws_api_gateway_deployment" "main" {
       aws_api_gateway_method.profile_get,
       aws_api_gateway_method.profile_put,
       aws_api_gateway_method.audit_get,
+      aws_api_gateway_method.reviews_get,
+      aws_api_gateway_method.reviews_post,
+      aws_api_gateway_method.reviews_id_get,
+      aws_api_gateway_method.reviews_id_delete,
+      aws_api_gateway_method.reviews_id_download_get,
+      aws_api_gateway_method.reviews_upload_post,
     ]))
   }
 

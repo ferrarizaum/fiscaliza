@@ -60,11 +60,13 @@ module "lambda" {
   private_subnet_ids = module.vpc.private_subnet_ids
   lambda_sg_id       = module.vpc.lambda_security_group_id
 
-  chat_memory        = var.lambda_chat_memory
-  default_memory     = var.lambda_default_memory
-  ingest_memory      = var.lambda_ingest_memory
-  default_timeout    = var.lambda_default_timeout
-  ingest_timeout     = var.lambda_ingest_timeout
+  chat_memory            = var.lambda_chat_memory
+  default_memory         = var.lambda_default_memory
+  ingest_memory          = var.lambda_ingest_memory
+  default_timeout        = var.lambda_default_timeout
+  ingest_timeout         = var.lambda_ingest_timeout
+  review_ingest_memory   = var.lambda_review_ingest_memory
+  review_ingest_timeout  = var.lambda_review_ingest_timeout
 
   db_host            = module.rds.endpoint
   db_port            = module.rds.port
@@ -96,4 +98,9 @@ module "api_gateway" {
   lambda_profile_function_name = module.lambda.profile_function_name
   lambda_ingest_invoke_arn    = module.lambda.ingest_invoke_arn
   lambda_ingest_function_name = module.lambda.ingest_function_name
+
+  lambda_review_invoke_arn          = module.lambda.review_invoke_arn
+  lambda_review_function_name       = module.lambda.review_function_name
+  lambda_review_ingest_invoke_arn   = module.lambda.review_ingest_invoke_arn
+  lambda_review_ingest_function_name = module.lambda.review_ingest_function_name
 }
